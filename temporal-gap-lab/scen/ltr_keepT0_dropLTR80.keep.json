@@ -1,0 +1,72 @@
+{
+ "mode": "keep",
+ "spec": "0,8,16,24,32,40,48,56,64,72,88",
+ "kept": [
+  {
+   "out_ord": 0,
+   "src_au": 0,
+   "tid": 0,
+   "is_idr": true
+  },
+  {
+   "out_ord": 1,
+   "src_au": 8,
+   "tid": 0,
+   "is_idr": false
+  },
+  {
+   "out_ord": 2,
+   "src_au": 16,
+   "tid": 0,
+   "is_idr": false
+  },
+  {
+   "out_ord": 3,
+   "src_au": 24,
+   "tid": 0,
+   "is_idr": false
+  },
+  {
+   "out_ord": 4,
+   "src_au": 32,
+   "tid": 0,
+   "is_idr": false
+  },
+  {
+   "out_ord": 5,
+   "src_au": 40,
+   "tid": 0,
+   "is_idr": false
+  },
+  {
+   "out_ord": 6,
+   "src_au": 48,
+   "tid": 0,
+   "is_idr": false
+  },
+  {
+   "out_ord": 7,
+   "src_au": 56,
+   "tid": 0,
+   "is_idr": false
+  },
+  {
+   "out_ord": 8,
+   "src_au": 64,
+   "tid": 0,
+   "is_idr": false
+  },
+  {
+   "out_ord": 9,
+   "src_au": 72,
+   "tid": 0,
+   "is_idr": false
+  },
+  {
+   "out_ord": 10,
+   "src_au": 88,
+   "tid": 0,
+   "is_idr": false
+  }
+ ]
+}

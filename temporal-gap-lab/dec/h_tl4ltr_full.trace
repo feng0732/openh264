@@ -1,0 +1,12 @@
+[OpenH264] this = 0x0x6535a2a38c20, Info:CWelsDecoder::init_decoder(), openh264 codec version = , ParseOnly = 0
+[OpenH264] this = 0x0x6535a2a38c20, Info:CWelsDecoder::init_decoder(), openh264 codec version = , ParseOnly = 0
+[OpenH264] this = 0x0x6535a2a38c20, Info:eVideoType: 1
+[OpenH264] this = 0x0x6535a2a38c20, Info:CWelsDecoder::SetOption for ERROR_CON_IDC = 0.
+[OpenH264] this = 0x0x6535a2a38c20, Info:WelsRequestMem(): memory alloc size = 320 * 240, ref list size = 8
+[OpenH264] this = 0x0x6535a2a38c20, Info:SyncPictureResolutionExt(), overall memory usage: 6112702 bytes
+[OpenH264] this = 0x0x6535a2a38c20, Info:DecodeFrameConstruction(): will output first frame of new sequence, 320 x 240, crop_left:0, crop_right:0, crop_top:0, crop_bottom:0, ignored error packet:0.
+[OpenH264] this = 0x0x6535a2a38c20, Info:ex_mark_avc():::MMCO_LONG:::LTR marking....iFrameNum: 40
+[OpenH264] this = 0x0x6535a2a38c20, Info:CWelsDecoder::UninitDecoderCtx(), openh264 codec version = .
+[OpenH264] this = 0x0x6535a2a38c20, Info:CWelsDecoder::UninitDecoder(), verify memory usage (0 bytes) after free..
+[OpenH264] this = 0x0x6535a2a38c20, Info:CWelsDecoder::~CWelsDecoder()
+harness: tl4ltr.264 ec=0 aus=96 output_frames=96 yuv=dec/h_tl4ltr_full.ec0.yuv

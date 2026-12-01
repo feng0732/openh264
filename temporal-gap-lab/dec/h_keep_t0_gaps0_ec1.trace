@@ -1,0 +1,24 @@
+[OpenH264] this = 0x0x63c02ea132f0, Info:CWelsDecoder::init_decoder(), openh264 codec version = , ParseOnly = 0
+[OpenH264] this = 0x0x63c02ea132f0, Info:CWelsDecoder::init_decoder(), openh264 codec version = , ParseOnly = 0
+[OpenH264] this = 0x0x63c02ea132f0, Info:eVideoType: 1
+[OpenH264] this = 0x0x63c02ea132f0, Info:CWelsDecoder::SetOption for ERROR_CON_IDC = 1.
+[OpenH264] this = 0x0x63c02ea132f0, Info:WelsRequestMem(): memory alloc size = 320 * 240, ref list size = 6
+[OpenH264] this = 0x0x63c02ea132f0, Info:SyncPictureResolutionExt(), overall memory usage: 5643574 bytes
+[OpenH264] this = 0x0x63c02ea132f0, Info:DecodeFrameConstruction(): will output first frame of new sequence, 320 x 240, crop_left:0, crop_right:0, crop_top:0, crop_bottom:0, ignored error packet:0.
+[OpenH264] this = 0x0x63c02ea132f0, Warning:referencing pictures lost due frame gaps exist, prev_frame_num: 0, curr_frame_num: 4
+[OpenH264] this = 0x0x63c02ea132f0, Info:decode failed, failure type:34 
+
+[OpenH264] this = 0x0x63c02ea132f0, Warning:referencing pictures lost due frame gaps exist, prev_frame_num: 4, curr_frame_num: 8
+[OpenH264] this = 0x0x63c02ea132f0, Warning:referencing pictures lost due frame gaps exist, prev_frame_num: 8, curr_frame_num: 12
+[OpenH264] this = 0x0x63c02ea132f0, Warning:referencing pictures lost due frame gaps exist, prev_frame_num: 12, curr_frame_num: 16
+[OpenH264] this = 0x0x63c02ea132f0, Warning:referencing pictures lost due frame gaps exist, prev_frame_num: 16, curr_frame_num: 20
+[OpenH264] this = 0x0x63c02ea132f0, Warning:referencing pictures lost due frame gaps exist, prev_frame_num: 20, curr_frame_num: 24
+[OpenH264] this = 0x0x63c02ea132f0, Warning:referencing pictures lost due frame gaps exist, prev_frame_num: 24, curr_frame_num: 28
+[OpenH264] this = 0x0x63c02ea132f0, Warning:referencing pictures lost due frame gaps exist, prev_frame_num: 28, curr_frame_num: 32
+[OpenH264] this = 0x0x63c02ea132f0, Warning:referencing pictures lost due frame gaps exist, prev_frame_num: 32, curr_frame_num: 36
+[OpenH264] this = 0x0x63c02ea132f0, Warning:referencing pictures lost due frame gaps exist, prev_frame_num: 36, curr_frame_num: 40
+[OpenH264] this = 0x0x63c02ea132f0, Warning:referencing pictures lost due frame gaps exist, prev_frame_num: 40, curr_frame_num: 44
+[OpenH264] this = 0x0x63c02ea132f0, Info:CWelsDecoder::UninitDecoderCtx(), openh264 codec version = .
+[OpenH264] this = 0x0x63c02ea132f0, Info:CWelsDecoder::UninitDecoder(), verify memory usage (0 bytes) after free..
+[OpenH264] this = 0x0x63c02ea132f0, Info:CWelsDecoder::~CWelsDecoder()
+harness: scen/keep_t0_gaps0.264 ec=1 aus=12 output_frames=12 yuv=dec/h_keep_t0_gaps0_ec1.yuv

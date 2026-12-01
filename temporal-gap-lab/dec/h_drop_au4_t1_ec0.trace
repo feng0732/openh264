@@ -1,0 +1,15 @@
+[OpenH264] this = 0x0x63f9d7026990, Info:CWelsDecoder::init_decoder(), openh264 codec version = , ParseOnly = 0
+[OpenH264] this = 0x0x63f9d7026990, Info:CWelsDecoder::init_decoder(), openh264 codec version = , ParseOnly = 0
+[OpenH264] this = 0x0x63f9d7026990, Info:eVideoType: 0
+[OpenH264] this = 0x0x63f9d7026990, Info:CWelsDecoder::SetOption for ERROR_CON_IDC = 0.
+[OpenH264] this = 0x0x63f9d7026990, Info:WelsRequestMem(): memory alloc size = 320 * 240, ref list size = 6
+[OpenH264] this = 0x0x63f9d7026990, Info:SyncPictureResolutionExt(), overall memory usage: 5643574 bytes
+[OpenH264] this = 0x0x63f9d7026990, Info:DecodeFrameConstruction(): will output first frame of new sequence, 320 x 240, crop_left:0, crop_right:0, crop_top:0, crop_bottom:0, ignored error packet:0.
+[OpenH264] this = 0x0x63f9d7026990, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x63f9d7026990, Debug:returned error from decoding:[0x433]
+[OpenH264] this = 0x0x63f9d7026990, Info:decode failed, failure type:2 
+
+[OpenH264] this = 0x0x63f9d7026990, Info:CWelsDecoder::UninitDecoderCtx(), openh264 codec version = .
+[OpenH264] this = 0x0x63f9d7026990, Info:CWelsDecoder::UninitDecoder(), verify memory usage (0 bytes) after free..
+[OpenH264] this = 0x0x63f9d7026990, Info:CWelsDecoder::~CWelsDecoder()
+harness: scen/drop_au4_t1.264 ec=0 aus=95 output_frames=4 yuv=dec/h_drop_au4_t1_ec0.yuv

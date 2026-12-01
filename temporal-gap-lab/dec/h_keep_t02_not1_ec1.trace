@@ -1,0 +1,25 @@
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Info:CWelsDecoder::init_decoder(), openh264 codec version = , ParseOnly = 0
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Info:CWelsDecoder::init_decoder(), openh264 codec version = , ParseOnly = 0
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Info:eVideoType: 1
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Info:CWelsDecoder::SetOption for ERROR_CON_IDC = 1.
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Info:WelsRequestMem(): memory alloc size = 320 * 240, ref list size = 6
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Info:SyncPictureResolutionExt(), overall memory usage: 5643574 bytes
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Info:DecodeFrameConstruction(): will output first frame of new sequence, 320 x 240, crop_left:0, crop_right:0, crop_top:0, crop_bottom:0, ignored error packet:0.
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Info:decode failed, failure type:34 
+
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Info:CWelsDecoder::UninitDecoderCtx(), openh264 codec version = .
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Info:CWelsDecoder::UninitDecoder(), verify memory usage (0 bytes) after free..
+[OpenH264] this = 0x0x5fd8c2aa8ef0, Info:CWelsDecoder::~CWelsDecoder()
+harness: scen/keep_t02_not1.264 ec=1 aus=36 output_frames=36 yuv=dec/h_keep_t02_not1_ec1.yuv

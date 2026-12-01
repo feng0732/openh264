@@ -1,0 +1,7 @@
+[OpenH264] this = 0x0x5b281006ac20, Info:CWelsDecoder::init_decoder(), openh264 codec version = , ParseOnly = 0
+[OpenH264] this = 0x0x5b281006ac20, Info:CWelsDecoder::init_decoder(), openh264 codec version = , ParseOnly = 0
+[OpenH264] this = 0x0x5b281006ac20, Info:eVideoType: 0
+[OpenH264] this = 0x0x5b281006ac20, Info:CWelsDecoder::SetOption for ERROR_CON_IDC = 0.
+[OpenH264] this = 0x0x5b281006ac20, Info:WelsRequestMem(): memory alloc size = 320 * 240, ref list size = 6
+[OpenH264] this = 0x0x5b281006ac20, Info:SyncPictureResolutionExt(), overall memory usage: 5652376 bytes
+[OpenH264] this = 0x0x5b281006ac20, Info:DecodeFrameConstruction(): will output first frame of new sequence, 320 x 240, crop_left:0, crop_right:0, crop_top:0, crop_bottom:0, ignored error packet:0.

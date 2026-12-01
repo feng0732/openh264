@@ -1,0 +1,19 @@
+[OpenH264] this = 0x0x5fb25d167310, Info:CWelsDecoder::init_decoder(), openh264 codec version = , ParseOnly = 0
+[OpenH264] this = 0x0x5fb25d167310, Info:CWelsDecoder::init_decoder(), openh264 codec version = , ParseOnly = 0
+[OpenH264] this = 0x0x5fb25d167310, Info:eVideoType: 1
+[OpenH264] this = 0x0x5fb25d167310, Info:CWelsDecoder::SetOption for ERROR_CON_IDC = 2.
+H264 source file name: scen/keep_t0.264..
+Sequence output file name: dec/keep_t0.ec1.yuv..
+[OpenH264] this = 0x0x5fb25d167310, Info:WelsRequestMem(): memory alloc size = 320 * 240, ref list size = 6
+[OpenH264] this = 0x0x5fb25d167310, Info:SyncPictureResolutionExt(), overall memory usage: 5643574 bytes
+[OpenH264] this = 0x0x5fb25d167310, Info:DecodeFrameConstruction(): will output first frame of new sequence, 320 x 240, crop_left:0, crop_right:0, crop_top:0, crop_bottom:0, ignored error packet:0.
+-------------------------------------------------------
+iWidth:		320
+height:		240
+Frames:		12
+decode time:	0.009531 sec
+FPS:		1259.049418 fps
+-------------------------------------------------------
+[OpenH264] this = 0x0x5fb25d167310, Info:CWelsDecoder::UninitDecoderCtx(), openh264 codec version = .
+[OpenH264] this = 0x0x5fb25d167310, Info:CWelsDecoder::UninitDecoder(), verify memory usage (0 bytes) after free..
+[OpenH264] this = 0x0x5fb25d167310, Info:CWelsDecoder::~CWelsDecoder()

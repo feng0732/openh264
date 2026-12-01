@@ -1,0 +1,27 @@
+[OpenH264] this = 0x0x5c687afeb320, Info:CWelsDecoder::init_decoder(), openh264 codec version = , ParseOnly = 0
+[OpenH264] this = 0x0x5c687afeb320, Info:CWelsDecoder::init_decoder(), openh264 codec version = , ParseOnly = 0
+[OpenH264] this = 0x0x5c687afeb320, Info:eVideoType: 1
+[OpenH264] this = 0x0x5c687afeb320, Info:CWelsDecoder::SetOption for ERROR_CON_IDC = 0.
+H264 source file name: scen/drop_au4_t1.264..
+Sequence output file name: dec/drop_au4_t1.ec0.yuv..
+[OpenH264] this = 0x0x5c687afeb320, Info:WelsRequestMem(): memory alloc size = 320 * 240, ref list size = 6
+[OpenH264] this = 0x0x5c687afeb320, Info:SyncPictureResolutionExt(), overall memory usage: 5643574 bytes
+[OpenH264] this = 0x0x5c687afeb320, Info:DecodeFrameConstruction(): will output first frame of new sequence, 320 x 240, crop_left:0, crop_right:0, crop_top:0, crop_bottom:0, ignored error packet:0.
+[OpenH264] this = 0x0x5c687afeb320, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x5c687afeb320, Debug:returned error from decoding:[0x433]
+[OpenH264] this = 0x0x5c687afeb320, Info:decode failed, failure type:2 
+
+[OpenH264] this = 0x0x5c687afeb320, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x5c687afeb320, Debug:returned error from decoding:[0x433]
+[OpenH264] this = 0x0x5c687afeb320, Debug:reference picture introduced by this frame is lost during transmission! uiTId: 0
+[OpenH264] this = 0x0x5c687afeb320, Debug:returned error from decoding:[0x433]
+-------------------------------------------------------
+iWidth:		320
+height:		240
+Frames:		92
+decode time:	0.039095 sec
+FPS:		2353.242103 fps
+-------------------------------------------------------
+[OpenH264] this = 0x0x5c687afeb320, Info:CWelsDecoder::UninitDecoderCtx(), openh264 codec version = .
+[OpenH264] this = 0x0x5c687afeb320, Info:CWelsDecoder::UninitDecoder(), verify memory usage (0 bytes) after free..
+[OpenH264] this = 0x0x5c687afeb320, Info:CWelsDecoder::~CWelsDecoder()

@@ -1,0 +1,1 @@
+harness: scen/keep_all.264 ec=0 aus=96 output_frames=96 yuv=dec/h3_keep_all_ec0.yuv

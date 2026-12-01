@@ -1,0 +1,1 @@
+harness: scen/keep_t01.264 ec=0 aus=24 output_frames=24 yuv=dec/h3_keep_t01_ec0.yuv

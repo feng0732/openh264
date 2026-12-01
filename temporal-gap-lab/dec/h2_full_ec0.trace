@@ -1,0 +1,1 @@
+harness: full_tl4.264 ec=0 aus=96 output_frames=96 yuv=dec/h2_full_ec0.yuv

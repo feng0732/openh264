@@ -1,0 +1,1 @@
+harness: scen/drop_au8_t0.264 ec=0 aus=95 output_frames=8 yuv=dec/h3_drop_au8_t0_ec0.yuv

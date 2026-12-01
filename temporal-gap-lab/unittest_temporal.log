@@ -1,0 +1,68 @@
+Random seed: 1796148351
+Note: Google Test filter = *GetOptionTid*:*TemporalLayer*:*ForceIntraFrameWithTemporal*:*SetOptionLTR*:*GetOptionLTR*:*ManageDecRefMmco5*
+[==========] Running 23 tests from 5 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from ManageDecRefMmco5Test
+[ RUN      ] ManageDecRefMmco5Test.Mmco5ResetInvalidatesThreadedSnapshot
+[       OK ] ManageDecRefMmco5Test.Mmco5ResetInvalidatesThreadedSnapshot (0 ms)
+[----------] 1 test from ManageDecRefMmco5Test (0 ms total)
+
+[----------] 1 test from EncoderInterfaceTest
+[ RUN      ] EncoderInterfaceTest.ForceIntraFrameWithTemporal
+[       OK ] EncoderInterfaceTest.ForceIntraFrameWithTemporal (135 ms)
+[----------] 1 test from EncoderInterfaceTest (135 ms total)
+
+[----------] 1 test from EncInterfaceCallTest
+[ RUN      ] EncInterfaceCallTest.SetOptionLTR
+[       OK ] EncInterfaceCallTest.SetOptionLTR (246 ms)
+[----------] 1 test from EncInterfaceCallTest (246 ms total)
+
+[----------] 2 tests from EncodeDecodeTestAPI
+[ RUN      ] EncodeDecodeTestAPI.TemporalLayerChangeDuringEncoding
+[       OK ] EncodeDecodeTestAPI.TemporalLayerChangeDuringEncoding (320 ms)
+[ RUN      ] EncodeDecodeTestAPI.TemporalLayerChangeDuringEncoding_Specific
+[       OK ] EncodeDecodeTestAPI.TemporalLayerChangeDuringEncoding_Specific (283 ms)
+[----------] 2 tests from EncodeDecodeTestAPI (603 ms total)
+
+[----------] 18 tests from EncodeDecodeTestAPIBase/EncodeDecodeTestAPI
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_AVC_NOPREFIX/0
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_AVC_NOPREFIX/0 (108 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_AVC_NOPREFIX/1
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_AVC_NOPREFIX/1 (125 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_AVC_NOPREFIX/2
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_AVC_NOPREFIX/2 (126 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_AVC_WITH_PREFIX_NOLOSS/0
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_AVC_WITH_PREFIX_NOLOSS/0 (149 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_AVC_WITH_PREFIX_NOLOSS/1
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_AVC_WITH_PREFIX_NOLOSS/1 (138 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_AVC_WITH_PREFIX_NOLOSS/2
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_AVC_WITH_PREFIX_NOLOSS/2 (133 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_SVC_L1_NOLOSS/0
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_SVC_L1_NOLOSS/0 (153 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_SVC_L1_NOLOSS/1
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_SVC_L1_NOLOSS/1 (150 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_SVC_L1_NOLOSS/2
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionTid_SVC_L1_NOLOSS/2 (171 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_ALLIDR/0
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_ALLIDR/0 (86 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_ALLIDR/1
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_ALLIDR/1 (84 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_ALLIDR/2
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_ALLIDR/2 (81 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_ALLLTR/0
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_ALLLTR/0 (100 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_ALLLTR/1
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_ALLLTR/1 (98 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_ALLLTR/2
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_ALLLTR/2 (97 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_Engine/0
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_Engine/0 (149 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_Engine/1
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_Engine/1 (134 ms)
+[ RUN      ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_Engine/2
+[       OK ] EncodeDecodeTestAPIBase/EncodeDecodeTestAPI.GetOptionLTR_Engine/2 (133 ms)
+[----------] 18 tests from EncodeDecodeTestAPIBase/EncodeDecodeTestAPI (2225 ms total)
+
+[----------] Global test environment tear-down
+[==========] 23 tests from 5 test suites ran. (3212 ms total)
+[  PASSED  ] 23 tests.
