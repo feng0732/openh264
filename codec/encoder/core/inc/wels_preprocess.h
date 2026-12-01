@@ -75,6 +75,7 @@ typedef struct {
   int32_t     iSrcListIdx;   //idx in  h->spatial_pic[base_did];
   bool        bSceneLtrFlag;
   unsigned char*        pBestBlockStaticIdc;
+  SScrollDetectionParam sScrollResult;  // scroll motion detected relative to this reference
 } SRefInfoParam;
 
 typedef struct TagVAAFrameInfo {

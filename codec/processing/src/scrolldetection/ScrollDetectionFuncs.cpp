@@ -93,6 +93,71 @@ int32_t SelectTestLine (uint8_t* pY, int32_t iWidth, int32_t iHeight, int32_t iP
 }
 
 /*
+ * check whether a vertical column has enough texture for horizontal scroll detection
+ * return: 0 for unqualified (e.g. flat column), otherwise 1
+ */
+int32_t CheckColumn (uint8_t* pData, int32_t iHeight, int32_t iStride) {
+  int32_t iQualified = 0;
+  int32_t iColorMap[8] = {0};
+  int32_t iChangedTimes = 0;
+  int32_t iColorCounts = 0;
+
+  RECORD_COLOR (pData[0], iColorMap);
+
+  for (int32_t i = 1; i < iHeight; i++) {
+    uint8_t* pTmp = pData + i * iStride;
+    RECORD_COLOR (pTmp[0], iColorMap);
+    iChangedTimes += (pTmp[0] != pTmp[-iStride]);
+  }
+  for (int32_t i = 0; i < 8; i++)
+    for (int32_t j = 0; j < 32; j++)
+      iColorCounts += ((iColorMap[i] >> j) & 1);
+
+  switch (iColorCounts) {
+  case 1:
+    iQualified = 0;
+    break;
+  case 2:
+  case 3:
+    iQualified = (iChangedTimes > 3);
+    break;
+  default:
+    iQualified = 1;
+    break;
+  }
+  return iQualified;
+}
+
+/*
+ * select a textured vertical column around the region center
+ * return: column position (x coordinate in picture), -1 if no qualified column
+ */
+int32_t SelectTestColumn (uint8_t* pY, int32_t iWidth, int32_t iHeight, int32_t iPicWidth,
+                          int32_t iStride, int32_t iOffsetX, int32_t iOffsetY) {
+  const int32_t kiHalfWidth     = iWidth >> 1;
+  const int32_t kiMidPos        = iOffsetX + kiHalfWidth;
+  int32_t TestPos               = kiMidPos;
+  int32_t iOffsetAbs;
+  uint8_t* pTmp;
+
+  for (iOffsetAbs = 0; iOffsetAbs < kiHalfWidth; iOffsetAbs++) {
+    TestPos = kiMidPos + iOffsetAbs;
+    if (TestPos < iPicWidth) {
+      pTmp = pY + iOffsetY * iStride + TestPos;
+      if (CheckColumn (pTmp, iHeight, iStride)) break;
+    }
+    TestPos = kiMidPos - iOffsetAbs;
+    if (TestPos >= 0) {
+      pTmp = pY + iOffsetY * iStride + TestPos;
+      if (CheckColumn (pTmp, iHeight, iStride)) break;
+    }
+  }
+  if (iOffsetAbs == kiHalfWidth)
+    TestPos = -1;
+  return TestPos;
+}
+
+/*
  * compare pixel line between previous and current one
  * return: 0 for totally equal, otherwise 1
  */
@@ -105,6 +170,19 @@ int32_t CompareLine (uint8_t* pYSrc, uint8_t* pYRef, const int32_t kiWidth) {
   if (kiWidth > 12)
     iCmp = WelsMemcmp (pYSrc + 12, pYRef + 12, kiWidth - 12);
   return iCmp;
+}
+
+/*
+ * compare vertical pixel column between previous and current one
+ * pixels in a column are separated by iStride, so they cannot be compared as one chunk
+ * return: 0 for totally equal, otherwise 1
+ */
+int32_t CompareColumn (uint8_t* pYSrc, uint8_t* pYRef, const int32_t kiHeight, const int32_t kiStride) {
+  for (int32_t i = 0; i < kiHeight; i++) {
+    if (pYSrc[i * kiStride] != pYRef[i * kiStride])
+      return 1;
+  }
+  return 0;
 }
 
 void ScrollDetectionCore (SPixMap* pSrcPixMap, SPixMap* pRefPixMap, int32_t iWidth, int32_t iHeight,
@@ -194,6 +272,104 @@ void ScrollDetectionCore (SPixMap* pSrcPixMap, SPixMap* pRefPixMap, int32_t iWid
     sScrollDetectionParam.bScrollDetectFlag = 1;
     sScrollDetectionParam.iScrollMvY = iSearchPos - iTestPos; // pre_pos - cur_pos, change to mv
     sScrollDetectionParam.iScrollMvX = 0;
+  }
+}
+
+/*
+ * horizontal counterpart of ScrollDetectionCore():
+ * a textured vertical column of the source picture is matched against columns of
+ * the reference picture shifted horizontally, then the match is confirmed over a
+ * set of neighboring columns. On success iScrollMvX holds the detected motion
+ * (ref_pos - cur_pos, i.e. an H.264 style motion vector) and iScrollMvY stays 0.
+ */
+void HorizontalScrollDetectionCore (SPixMap* pSrcPixMap, SPixMap* pRefPixMap, int32_t iWidth, int32_t iHeight,
+                                    int32_t iOffsetX, int32_t iOffsetY,
+                                    SScrollDetectionParam& sScrollDetectionParam) {
+  bool bScrollDetected = 0;
+  uint8_t* pYColumn;
+  uint8_t* pYTmp;
+  int32_t iTestPos, iSearchPos = 0, iOffsetAbs, iMaxAbs;
+  int32_t iPicWidth = pRefPixMap->sRect.iRectWidth;
+  int32_t iMinWidth = WELS_MAX (iOffsetX, 0);
+  int32_t iMaxWidth = WELS_MIN (iOffsetX + iWidth - 1, iPicWidth - 1);
+  uint8_t* pYRef, *pYSrc;
+  int32_t iYStride;
+
+  pYRef = (uint8_t*)pRefPixMap->pPixel[0];
+  pYSrc = (uint8_t*)pSrcPixMap->pPixel[0];
+  iYStride = pRefPixMap->iStride[0];
+
+  iTestPos = SelectTestColumn (pYSrc, iWidth, iHeight, iPicWidth, iYStride, iOffsetX, iOffsetY);
+
+  if (iTestPos == -1) {
+    sScrollDetectionParam.bScrollDetectFlag = 0;
+    return;
+  }
+  pYColumn = pYSrc + iYStride * iOffsetY + iTestPos;
+  iMaxAbs = WELS_MIN (WELS_MAX (iTestPos - iMinWidth - 1, iMaxWidth - iTestPos), MAX_SCROLL_MV_X);
+  iSearchPos = iTestPos;
+  for (iOffsetAbs = 0; iOffsetAbs <= iMaxAbs; iOffsetAbs++) {
+    iSearchPos = iTestPos + iOffsetAbs;
+    if (iSearchPos <= iMaxWidth) {
+      pYTmp = pYRef + iYStride * iOffsetY + iSearchPos;
+      if (!CompareColumn (pYColumn, pYTmp, iHeight, iYStride)) {
+        uint8_t* pYLeft, *pYColumnLeft;
+        int32_t iCheckedColumns;
+        int32_t iRightOffset = WELS_MIN (iMaxWidth - iSearchPos, CHECK_OFFSET);
+        int32_t i;
+
+        iCheckedColumns = WELS_MIN (iTestPos - iMinWidth + iRightOffset, 2 * CHECK_OFFSET);
+        pYLeft = pYTmp - (iCheckedColumns - iRightOffset);
+        pYColumnLeft = pYColumn - (iCheckedColumns - iRightOffset);
+
+        for (i = 0; i < iCheckedColumns; i ++) {
+          if (CompareColumn (pYColumnLeft, pYLeft, iHeight, iYStride)) {
+            break;
+          }
+          pYLeft += 1;
+          pYColumnLeft += 1;
+        }
+        if (i == iCheckedColumns) {
+          bScrollDetected = 1;
+          break;
+        }
+      }
+    }
+
+    iSearchPos = iTestPos - iOffsetAbs - 1;
+    if (iSearchPos >= iMinWidth) {
+      pYTmp = pYRef + iYStride * iOffsetY + iSearchPos;
+      if (!CompareColumn (pYColumn, pYTmp, iHeight, iYStride)) {
+        uint8_t* pYLeft, *pYColumnLeft;
+        int32_t iCheckedColumns;
+        int32_t iLeftOffset = WELS_MIN (iSearchPos - iMinWidth, CHECK_OFFSET);
+        int32_t i;
+
+        pYLeft = pYTmp - iLeftOffset;
+        pYColumnLeft = pYColumn - iLeftOffset;
+        iCheckedColumns = WELS_MIN (iMaxWidth - iTestPos + iLeftOffset, 2 * CHECK_OFFSET);
+
+        for (i = 0; i < iCheckedColumns; i ++) {
+          if (CompareColumn (pYColumnLeft, pYLeft, iHeight, iYStride)) {
+            break;
+          }
+          pYLeft += 1;
+          pYColumnLeft += 1;
+        }
+        if (i == iCheckedColumns) {
+          bScrollDetected = 1;
+          break;
+        }
+      }
+    }
+  }
+
+  if (!bScrollDetected) {
+    sScrollDetectionParam.bScrollDetectFlag = 0;
+  } else {
+    sScrollDetectionParam.bScrollDetectFlag = 1;
+    sScrollDetectionParam.iScrollMvX = iSearchPos - iTestPos; // pre_pos - cur_pos, change to mv
+    sScrollDetectionParam.iScrollMvY = 0;
   }
 }
 

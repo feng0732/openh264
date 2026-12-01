@@ -86,6 +86,22 @@ void CScrollDetection::ScrollDetectionWithMask (SPixMap* pSrcPixMap, SPixMap* pR
   if (iStartX >= 0 && iWidth > MINIMUM_DETECT_WIDTH && iHeight > 2 * CHECK_OFFSET) {
     ScrollDetectionCore (pSrcPixMap, pRefPixMap, iWidth, iHeight, iStartX, iStartY, m_sScrollDetectionParam);
   }
+
+  // vertical scroll has priority; only run the horizontal pass when no vertical one was found
+  if (!m_sScrollDetectionParam.bScrollDetectFlag) {
+    int32_t iHStartX = m_sScrollDetectionParam.sMaskRect.iRectLeft;
+    int32_t iHStartY = m_sScrollDetectionParam.sMaskRect.iRectTop;
+    int32_t iHWidth = m_sScrollDetectionParam.sMaskRect.iRectWidth;
+    int32_t iHHeight = m_sScrollDetectionParam.sMaskRect.iRectHeight;
+
+    iHHeight /= 2;
+    iHStartY += iHHeight / 2;
+
+    if (iHStartY >= 0 && iHHeight > MINIMUM_DETECT_HEIGHT && iHWidth > 2 * CHECK_OFFSET) {
+      HorizontalScrollDetectionCore (pSrcPixMap, pRefPixMap, iHWidth, iHHeight, iHStartX, iHStartY,
+                                     m_sScrollDetectionParam);
+    }
+  }
 }
 
 void CScrollDetection::ScrollDetectionWithoutMask (SPixMap* pSrcPixMap, SPixMap* pRefPixMap) {
@@ -105,10 +121,39 @@ void CScrollDetection::ScrollDetectionWithoutMask (SPixMap* pSrcPixMap, SPixMap*
     iWidth /= 2;
     iStartX += iWidth / 2;
 
+    m_sScrollDetectionParam.bScrollDetectFlag = false;
     ScrollDetectionCore (pSrcPixMap, pRefPixMap, iWidth, iHeight, iStartX, iStartY, m_sScrollDetectionParam);
 
     if (m_sScrollDetectionParam.bScrollDetectFlag && m_sScrollDetectionParam.iScrollMvY)
       break;
+  }
+
+  // vertical scroll has priority; when no region reports a vertical scroll, run the
+  // horizontal pass over the same region grid with transposed region geometry
+  if (!m_sScrollDetectionParam.bScrollDetectFlag) {
+    const int32_t kiPicBorderHeight = pSrcPixMap->sRect.iRectWidth >> 4;
+    const int32_t kiHRegionHeight = (int32_t) (pSrcPixMap->sRect.iRectHeight -
+                                          (kiPicBorderHeight << 1)) / 3;
+    const int32_t kiHRegionWidth = (pSrcPixMap->sRect.iRectWidth * 7) >> 3;
+    const int32_t kiWidthStride = (int32_t) pSrcPixMap->sRect.iRectWidth * 5 / 24;
+
+    for (int32_t i = 0; i < REGION_NUMBER; i++) {
+      iStartY = kiPicBorderHeight + (i % 3) * kiHRegionHeight;
+      iStartX = -pSrcPixMap->sRect.iRectWidth * 7 / 48 + (int32_t) (i / 3) * (kiWidthStride);
+      iWidth = kiHRegionWidth;
+      iHeight = kiHRegionHeight;
+
+      iHeight /= 2;
+      iStartY += iHeight / 2;
+
+      m_sScrollDetectionParam.bScrollDetectFlag = false;
+      HorizontalScrollDetectionCore (pSrcPixMap, pRefPixMap, iWidth, iHeight, iStartX, iStartY,
+                                     m_sScrollDetectionParam);
+
+      if (m_sScrollDetectionParam.bScrollDetectFlag &&
+          (m_sScrollDetectionParam.iScrollMvX | m_sScrollDetectionParam.iScrollMvY))
+        break;
+    }
   }
 }
 

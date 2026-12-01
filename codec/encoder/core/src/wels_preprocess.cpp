@@ -1083,6 +1083,8 @@ void CWelsPreProcessScreen::SaveBestRefToLocal (SRefInfoParam* pRefPicInfo,
     SRefInfoParam* pRefSaved) {
   memcpy (pRefSaved, pRefPicInfo, sizeof (SRefInfoParam));
   pRefSaved->pBestBlockStaticIdc = sSceneChangeResult.pStaticBlockIdc;
+  // keep the scroll information that was detected against this exact reference
+  pRefSaved->sScrollResult = sSceneChangeResult.sScrollResult;
 }
 
 void CWelsPreProcessScreen::SaveBestRefToVaa (SRefInfoParam& sRefSaved, SRefInfoParam* pVaaBestRef) {
@@ -1175,30 +1177,32 @@ ESceneChangeIdc CWelsPreProcessScreen::DetectSceneChange (SPicture* pCurPicture,
     InitPixMap (pRefPic, &sRefMap);
 
     bIsClosestLtrFrame = (pRefPic->iLongTermPicNum == iClosestLtrFrameNum);
-    if (0 == iScdIdx) {
-      int32_t ret = 1;
-      SScrollDetectionParam* pScrollDetectInfo = & (pVaaExt->sScrollDetectInfo);
-      memset (pScrollDetectInfo, 0, sizeof (SScrollDetectionParam));
+    {
+      // Scroll detection is performed against every candidate reference so that the
+      // detected motion vector always describes the motion relative to the reference
+      // currently being evaluated; the static-block classification below depends on it.
+      SScrollDetectionParam sScrollDetectInfo;
+      memset (&sScrollDetectInfo, 0, sizeof (SScrollDetectionParam));
 
       int32_t iMethodIdx = METHOD_SCROLL_DETECTION;
 
-      m_pInterfaceVp->Set (iMethodIdx, (void*) (pScrollDetectInfo));
+      m_pInterfaceVp->Set (iMethodIdx, (void*) (&sScrollDetectInfo));
       ret = m_pInterfaceVp->Process (iMethodIdx, &sSrcMap, &sRefMap);
 
       if (ret == 0) {
-        m_pInterfaceVp->Get (iMethodIdx, (void*) (pScrollDetectInfo));
+        m_pInterfaceVp->Get (iMethodIdx, (void*) (&sScrollDetectInfo));
         // Ensure detected scroll motion vectors stay within the configured
         // motion vector range.
-        if (pScrollDetectInfo->bScrollDetectFlag) {
-          pScrollDetectInfo->iScrollMvX =
-              WELS_CLIP3(pScrollDetectInfo->iScrollMvX, -m_pEncCtx->iMvRange,
+        if (sScrollDetectInfo.bScrollDetectFlag) {
+          sScrollDetectInfo.iScrollMvX =
+              WELS_CLIP3(sScrollDetectInfo.iScrollMvX, -m_pEncCtx->iMvRange,
                          m_pEncCtx->iMvRange);
-          pScrollDetectInfo->iScrollMvY =
-              WELS_CLIP3(pScrollDetectInfo->iScrollMvY, -m_pEncCtx->iMvRange,
+          sScrollDetectInfo.iScrollMvY =
+              WELS_CLIP3(sScrollDetectInfo.iScrollMvY, -m_pEncCtx->iMvRange,
                          m_pEncCtx->iMvRange);
         }
       }
-      sSceneChangeResult.sScrollResult = pVaaExt->sScrollDetectInfo;
+      sSceneChangeResult.sScrollResult = sScrollDetectInfo;
     }
 
     m_pInterfaceVp->Set (iSceneChangeMethodIdx, (void*) (&sSceneChangeResult));
@@ -1253,6 +1257,16 @@ ESceneChangeIdc CWelsPreProcessScreen::DetectSceneChange (SPicture* pCurPicture,
 
   if (0 < iAvailableSceneRefNum) {
     SaveBestRefToVaa (sSceneLtrSaved, & (pVaaExt->sVaaLtrBestRefCandidate[0]));
+  }
+
+  // The frame-level scroll information must describe motion relative to the
+  // reference that will actually be used for coding. WelsBuildRefListScreen() picks
+  // the scene-LTR candidate for scene-LTR marked frames and the short-term
+  // candidate otherwise, so install the scroll result stored with that candidate.
+  if (m_pEncCtx->bCurFrameMarkedAsSceneLtr && 0 < iAvailableSceneRefNum) {
+    pVaaExt->sScrollDetectInfo = pVaaExt->sVaaLtrBestRefCandidate[0].sScrollResult;
+  } else {
+    pVaaExt->sScrollDetectInfo = pVaaExt->sVaaStrBestRefCandidate[0].sScrollResult;
   }
 
   pVaaExt->iNumOfAvailableRef = 1;

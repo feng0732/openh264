@@ -42,7 +42,9 @@
 WELSVP_NAMESPACE_BEGIN
 
 #define MINIMUM_DETECT_WIDTH 50  // no less than 16
+#define MINIMUM_DETECT_HEIGHT 50  // no less than 16, used by horizontal scroll detection
 #define CHECK_OFFSET 25
+#define MAX_SCROLL_MV_X 511
 #define MAX_SCROLL_MV_Y 511
 #define REGION_NUMBER 9
 #define RECORD_COLOR(a, x)      \
@@ -52,10 +54,17 @@ WELSVP_NAMESPACE_BEGIN
 }
 
 int32_t CheckLine (uint8_t* pData, int32_t iWidth);
+int32_t CheckColumn (uint8_t* pData, int32_t iHeight, int32_t iStride);
 int32_t SelectTestLine (uint8_t* pY, int32_t iWidth, int32_t iHeight, int32_t iPicHeight,
                         int32_t iStride, int32_t iOffsetX, int32_t iOffsetY);
+int32_t SelectTestColumn (uint8_t* pY, int32_t iWidth, int32_t iHeight, int32_t iPicWidth,
+                          int32_t iStride, int32_t iOffsetX, int32_t iOffsetY);
 int32_t CompareLine (uint8_t* pYSrc, uint8_t* pYRef, const int32_t kiWidth);
+int32_t CompareColumn (uint8_t* pYSrc, uint8_t* pYRef, const int32_t kiHeight, const int32_t kiStride);
 void ScrollDetectionCore (SPixMap* pSrcPixMap, SPixMap* pRefPixMap, int32_t iWidth, int32_t iHeight,
                           int32_t iOffsetX, int32_t iOffsetY, SScrollDetectionParam& sScrollDetectionParam);
+void HorizontalScrollDetectionCore (SPixMap* pSrcPixMap, SPixMap* pRefPixMap, int32_t iWidth, int32_t iHeight,
+                                    int32_t iOffsetX, int32_t iOffsetY,
+                                    SScrollDetectionParam& sScrollDetectionParam);
 
 WELSVP_NAMESPACE_END
