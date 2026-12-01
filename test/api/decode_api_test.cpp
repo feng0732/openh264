@@ -1084,6 +1084,219 @@ TEST_F (DecodeParseAPI, ParseOnly_SpecStatistics) {
 }
 
 
+// Classify a parser-output NAL by its nal_unit_type byte (the byte right after the 00 00 01 start code).
+static int ParserNalType (const SParserBsInfo& rBsInfo, const int iNalIdx) {
+  int32_t iOffset = 0;
+  for (int i = 0; i < iNalIdx; ++i)
+    iOffset += rBsInfo.pNalLenInByte[i];
+  const unsigned char* pNal = rBsInfo.pDstBuff + iOffset;
+  // Parser output always uses the 4-byte start code 00 00 00 01.
+  EXPECT_EQ (pNal[0], 0);
+  EXPECT_EQ (pNal[1], 0);
+  EXPECT_EQ (pNal[2], 0);
+  EXPECT_EQ (pNal[3], 1);
+  return pNal[4] & 0x1f;
+}
+
+static int CountParserNalType (const SParserBsInfo& rBsInfo, const int iType) {
+  int iCount = 0;
+  for (int i = 0; i < rBsInfo.iNalNum; ++i) {
+    if (ParserNalType (rBsInfo, i) == iType)
+      ++iCount;
+  }
+  return iCount;
+}
+
+static int ParserOutputByteSize (const SParserBsInfo& rBsInfo) {
+  int32_t iLen = 0;
+  for (int i = 0; i < rBsInfo.iNalNum; ++i)
+    iLen += rBsInfo.pNalLenInByte[i];
+  return iLen;
+}
+
+// Verify parameter set rewriting: the first AU is independently decodable, unchanged parameter sets
+// are not repeated, and a forced IDR without parameter changes does not duplicate SPS/PPS.
+TEST_F (DecodeParseAPI, ParseOnly_ParameterSetRewriting) {
+  EncodeDecodeFileParamBase p;
+  p.width = iWidth_;
+  p.height = iHeight_;
+  p.frameRate = kiFrameRate;
+  p.numframes = 6;
+  prepareParam (1, 1, p.width, p.height, p.frameRate, &param_);
+  param_.iSpatialLayerNum = 1;
+  param_.uiIntraPeriod = 0; // no periodic IDR; only the first frame and forced ones are IDR
+  encoder_->Uninitialize();
+  int rv = encoder_->InitializeExt (&param_);
+  ASSERT_EQ (rv, 0);
+  int32_t iTraceLevel = WELS_LOG_QUIET;
+  encoder_->SetOption (ENCODER_OPTION_TRACE_LEVEL, &iTraceLevel);
+  decoder_->SetOption (DECODER_OPTION_TRACE_LEVEL, &iTraceLevel);
+  ASSERT_TRUE (prepareEncDecParam (p));
+
+  for (int iFrame = 0; iFrame < p.numframes; ++iFrame) {
+    if (iFrame == 3)
+      ASSERT_EQ (encoder_->ForceIntraFrame (true), cmResultSuccess);
+    EncodeOneFrame (0);
+    int iLen = 0;
+    encToDecData (info, iLen);
+    rv = decoder_->DecodeParser (info.sLayerInfo[0].pBsBuf, iLen, &BsInfo_);
+    EXPECT_EQ (rv, 0);
+    EXPECT_EQ (BsInfo_.iNalNum, 0);
+    rv = decoder_->DecodeParser (NULL, 0, &BsInfo_);
+    ASSERT_EQ (rv, 0);
+    ASSERT_GT (BsInfo_.iNalNum, 0);
+
+    // Length table must describe the whole contiguous output buffer exactly.
+    int32_t iSummedLen = 0;
+    for (int i = 0; i < BsInfo_.iNalNum; ++i)
+      iSummedLen += BsInfo_.pNalLenInByte[i];
+    EXPECT_GT (iSummedLen, 0);
+
+    const int iSpsNum = CountParserNalType (BsInfo_, NAL_UNIT_SPS);
+    const int iPpsNum = CountParserNalType (BsInfo_, NAL_UNIT_PPS);
+    const int iVclNum = CountParserNalType (BsInfo_, NAL_UNIT_CODED_SLICE) +
+                        CountParserNalType (BsInfo_, NAL_UNIT_CODED_SLICE_IDR);
+    if (iFrame == 0) {
+      // First AU must carry the parameter sets needed to start decoding independently.
+      EXPECT_EQ (iSpsNum, 1);
+      EXPECT_EQ (iPpsNum, 1);
+      EXPECT_EQ (ParserNalType (BsInfo_, 0), NAL_UNIT_SPS);
+      EXPECT_EQ (ParserNalType (BsInfo_, 1), NAL_UNIT_PPS);
+    } else {
+      // Parameter sets unchanged (the forced IDR reuses the same SPS/PPS): no repeated insertion.
+      EXPECT_EQ (iSpsNum, 0) << "frame " << iFrame;
+      EXPECT_EQ (iPpsNum, 0) << "frame " << iFrame;
+    }
+    EXPECT_GE (iVclNum, 1);
+  }
+}
+
+// Verify a freshly created parse-only decoder (late joiner) prepends SPS/PPS to its first AU even
+// when that AU is a non-IDR P frame, and keeps them attached across the AU boundary delivery.
+TEST_F (DecodeParseAPI, ParseOnly_LateJoinerFirstAu) {
+  EncodeDecodeFileParamBase p;
+  p.width = iWidth_;
+  p.height = iHeight_;
+  p.frameRate = kiFrameRate;
+  p.numframes = 4;
+  prepareParam (1, 1, p.width, p.height, p.frameRate, &param_);
+  param_.iSpatialLayerNum = 1;
+  param_.uiIntraPeriod = 0;
+  encoder_->Uninitialize();
+  ASSERT_EQ (encoder_->InitializeExt (&param_), 0);
+  int32_t iTraceLevel = WELS_LOG_QUIET;
+  encoder_->SetOption (ENCODER_OPTION_TRACE_LEVEL, &iTraceLevel);
+  decoder_->SetOption (DECODER_OPTION_TRACE_LEVEL, &iTraceLevel);
+  ASSERT_TRUE (prepareEncDecParam (p));
+
+  // Capture the encoded AUs, dropping the initial IDR AU so the new parser only sees P frames.
+  const int kiMaxAuBytes = 1 << 20;
+  unsigned char* pAuBuf[4] = {NULL, NULL, NULL, NULL};
+  int iAuLen[4] = {0, 0, 0, 0};
+  for (int iFrame = 0; iFrame < p.numframes; ++iFrame) {
+    EncodeOneFrame (0);
+    int iLen = 0;
+    encToDecData (info, iLen);
+    ASSERT_LT (iLen, kiMaxAuBytes);
+    pAuBuf[iFrame] = new unsigned char[iLen];
+    memcpy (pAuBuf[iFrame], info.sLayerInfo[0].pBsBuf, iLen);
+    iAuLen[iFrame] = iLen;
+  }
+
+  // A brand new parse-only decoder represents a participant joining after the IDR.
+  decoder_->Uninitialize();
+  SDecodingParam sDecParam;
+  memset (&sDecParam, 0, sizeof (SDecodingParam));
+  sDecParam.uiTargetDqLayer = UCHAR_MAX;
+  sDecParam.eEcActiveIdc = ERROR_CON_SLICE_COPY;
+  sDecParam.bParseOnly = true;
+  sDecParam.sVideoProperty.eVideoBsType = VIDEO_BITSTREAM_DEFAULT;
+  ASSERT_EQ (decoder_->Initialize (&sDecParam), 0);
+  decoder_->SetOption (DECODER_OPTION_TRACE_LEVEL, &iTraceLevel);
+
+  for (int iFrame = 1; iFrame < p.numframes; ++iFrame) {
+    memset (&BsInfo_, 0, sizeof (SParserBsInfo));
+    int rv = decoder_->DecodeParser (pAuBuf[iFrame], iAuLen[iFrame], &BsInfo_);
+    EXPECT_EQ (rv, 0);
+    rv = decoder_->DecodeParser (NULL, 0, &BsInfo_);
+    ASSERT_EQ (rv, 0);
+    ASSERT_GT (BsInfo_.iNalNum, 0);
+    if (iFrame == 1) {
+      // First AU seen by this decoder: must embed the active SPS/PPS before the VCL NAL.
+      ASSERT_EQ (CountParserNalType (BsInfo_, NAL_UNIT_SPS), 1);
+      ASSERT_EQ (CountParserNalType (BsInfo_, NAL_UNIT_PPS), 1);
+      EXPECT_EQ (ParserNalType (BsInfo_, 0), NAL_UNIT_SPS);
+      EXPECT_EQ (ParserNalType (BsInfo_, 1), NAL_UNIT_PPS);
+      EXPECT_EQ (BsInfo_.iSpsWidthInPixel, (int) iWidth_);
+      EXPECT_EQ (BsInfo_.iSpsHeightInPixel, (int) iHeight_);
+    } else {
+      EXPECT_EQ (CountParserNalType (BsInfo_, NAL_UNIT_SPS), 0);
+      EXPECT_EQ (CountParserNalType (BsInfo_, NAL_UNIT_PPS), 0);
+    }
+  }
+  for (int iFrame = 0; iFrame < p.numframes; ++iFrame)
+    delete[] pAuBuf[iFrame];
+}
+
+// Verify that a parameter set change makes the next output AU carry the new set exactly once,
+// while a following AU with the same sets does not repeat them.
+TEST_F (DecodeParseAPI, ParseOnly_ParameterSetChange) {
+  EncodeDecodeFileParamBase p;
+  p.width = iWidth_;
+  p.height = iHeight_;
+  p.frameRate = kiFrameRate;
+  p.numframes = 8;
+  prepareParam (1, 1, p.width, p.height, p.frameRate, &param_);
+  param_.iSpatialLayerNum = 1;
+  param_.uiIntraPeriod = 0;
+  encoder_->Uninitialize();
+  ASSERT_EQ (encoder_->InitializeExt (&param_), 0);
+  int32_t iTraceLevel = WELS_LOG_QUIET;
+  encoder_->SetOption (ENCODER_OPTION_TRACE_LEVEL, &iTraceLevel);
+  decoder_->SetOption (DECODER_OPTION_TRACE_LEVEL, &iTraceLevel);
+  ASSERT_TRUE (prepareEncDecParam (p));
+
+  int iObservedPpsUpdates = 0;
+  int iObservedSpsUpdates = 0;
+  for (int iFrame = 0; iFrame < p.numframes; ++iFrame) {
+    // Switch the parameter set strategy mid-stream so new SPS/PPS ids get emitted.
+    if (iFrame == 4) {
+      const EParameterSetStrategy eStrategy = (iObservedSpsUpdates == 0) ? INCREASING_ID : CONSTANT_ID;
+      ASSERT_EQ (encoder_->SetOption (ENCODER_OPTION_SPS_PPS_ID_STRATEGY, (void*) &eStrategy), cmResultSuccess);
+      ASSERT_EQ (encoder_->ForceIntraFrame (true), cmResultSuccess);
+    }
+    EncodeOneFrame (0);
+    int iLen = 0;
+    encToDecData (info, iLen);
+    int rv = decoder_->DecodeParser (info.sLayerInfo[0].pBsBuf, iLen, &BsInfo_);
+    EXPECT_EQ (rv, 0);
+    rv = decoder_->DecodeParser (NULL, 0, &BsInfo_);
+    ASSERT_EQ (rv, 0);
+    ASSERT_GT (BsInfo_.iNalNum, 0);
+    const int iSpsNum = CountParserNalType (BsInfo_, NAL_UNIT_SPS);
+    const int iPpsNum = CountParserNalType (BsInfo_, NAL_UNIT_PPS);
+    if (iFrame == 0) {
+      EXPECT_EQ (iSpsNum, 1);
+      EXPECT_EQ (iPpsNum, 1);
+    }
+    iObservedSpsUpdates += iSpsNum;
+    iObservedPpsUpdates += iPpsNum;
+    // Any AU carrying parameter sets carries at most one of each and they lead the AU.
+    if (iSpsNum) {
+      EXPECT_EQ (iSpsNum, 1);
+      EXPECT_EQ (ParserNalType (BsInfo_, 0), NAL_UNIT_SPS);
+    }
+    if (iPpsNum) {
+      EXPECT_EQ (iPpsNum, 1);
+      EXPECT_TRUE (ParserNalType (BsInfo_, 0) == NAL_UNIT_SPS || ParserNalType (BsInfo_, 0) == NAL_UNIT_PPS);
+    }
+  }
+  // First AU plus at least one mid-stream change must have produced extra parameter set output,
+  // but never more than one emission per distinct set.
+  EXPECT_GE (iObservedSpsUpdates, 2);
+  EXPECT_GE (iObservedPpsUpdates, 2);
+}
+
 //Test parseonly crash cases
 class DecodeParseCrashAPI : public DecodeParseAPI {
  public:

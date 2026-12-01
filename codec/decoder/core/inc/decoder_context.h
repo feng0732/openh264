@@ -444,6 +444,14 @@ typedef struct TagWelsDecoderContext {
   SSpsBsInfo sSubsetSpsBsInfo [MAX_PPS_COUNT];
   SPpsBsInfo sPpsBsInfo [MAX_PPS_COUNT];
   SParserBsInfo* pParserBsInfo;
+  // Track which active parameter sets have already been prepended to a parser output AU.
+  // A parameter set is only (re)written when its id is newly used by the current AU or its
+  // bitstream content has changed since it was last emitted, so unchanged sets are not repeated.
+  bool bSpsBsChanged;       // an SPS/subset-SPS bitstream was (re)stored since the last emission
+  bool bPpsBsChanged;       // a PPS bitstream was (re)stored since the last emission
+  bool bLastEmittedSpsIsSubset; // whether the last emitted SPS came from sSubsetSpsBsInfo
+  int32_t iLastEmittedSpsId;    // id of the SPS last prepended to a parser output AU
+  int32_t iLastEmittedPpsId;    // id of the PPS last prepended to a parser output AU
 
   //PPicture pPreviousDecodedPictureInDpb; //pointer to previously decoded picture in DPB for error concealment
   PGetIntraPredFunc pGetI16x16LumaPredFunc[7];          //h264_predict_copy_16x16;

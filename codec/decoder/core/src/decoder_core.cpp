@@ -108,38 +108,61 @@ static inline int32_t DecodeFrameConstruction (PWelsDecoderContext pCtx, uint8_t
       pParser->iSpsHeightInPixel = (pCtx->pSps->iMbHeight << 4) - ((pCtx->pSps->sFrameCrop.iTopOffset +
                                    pCtx->pSps->sFrameCrop.iBottomOffset) << 1);
 
-      if (pCurAu->pNalUnitsList [iIdx]->sNalHeaderExt.bIdrFlag) { //IDR
-        if (pCtx->bFrameFinish) { //add required sps/pps
-          if (pParser->iNalNum > pCtx->iMaxNalNum - 2) { //2 reserved for sps+pps
-            WelsLog (& (pCtx->sLogCtx), WELS_LOG_INFO,
-                     "DecodeFrameConstruction(): current NAL num (%d) plus sps & pps exceeds permitted num (%d). Will expand",
-                     pParser->iNalNum, pCtx->iMaxNalNum);
-            WELS_VERIFY_RETURN_IF (ERR_INFO_OUT_OF_MEMORY, ExpandBsLenBuffer (pCtx, pParser->iNalNum + 2))
-          }
-          bool bSubSps = (NAL_UNIT_CODED_SLICE_EXT == pCurAu->pNalUnitsList [iIdx]->sNalHeaderExt.sNalUnitHeader.eNalUnitType);
-          SSpsBsInfo* pSpsBs = NULL;
-          SPpsBsInfo* pPpsBs = NULL;
-          int32_t iSpsId = pCtx->pSps->iSpsId;
-          int32_t iPpsId = pCtx->pPps->iPpsId;
+      // Prepend the active parameter sets this AU actually depends on. Each set is written only
+      // when it has not been emitted before, its id switched, or its bitstream content changed,
+      // so unchanged parameter sets are not inserted repeatedly. bFrameFinish gates this to the
+      // start of a frame so a frame delivered across several DecodeParser() calls is not duplicated.
+      if (pCtx->bFrameFinish) {
+        const bool kbSubSps =
+          (NAL_UNIT_CODED_SLICE_EXT == pCurAu->pNalUnitsList [iIdx]->sNalHeaderExt.sNalUnitHeader.eNalUnitType);
+        const int32_t kiSpsId = pCtx->pSps->iSpsId;
+        const int32_t kiPpsId = pCtx->pPps->iPpsId;
+        const bool kbNeedSps = pCtx->bSpsBsChanged || pCtx->iLastEmittedSpsId != kiSpsId ||
+                               pCtx->bLastEmittedSpsIsSubset != kbSubSps;
+        const bool kbNeedPps = pCtx->bPpsBsChanged || pCtx->iLastEmittedPpsId != kiPpsId;
+
+        if (kbNeedSps || kbNeedPps) {
           pCtx->bParamSetsLostFlag = false;
-          //find required sps, pps and write into dst buff
-          pSpsBs = bSubSps ? &pCtx->sSubsetSpsBsInfo [iSpsId] : &pCtx->sSpsBsInfo [iSpsId];
-          pPpsBs = &pCtx->sPpsBsInfo [iPpsId];
-          if (pDstBuf - pParser->pDstBuff + pSpsBs->uiSpsBsLen + pPpsBs->uiPpsBsLen >= MAX_ACCESS_UNIT_CAPACITY) {
-            WelsLog (& (pCtx->sLogCtx), WELS_LOG_ERROR,
-                     "DecodeFrameConstruction(): sps pps size: (%d %d) too large. Failed to parse. \n", pSpsBs->uiSpsBsLen,
-                     pPpsBs->uiPpsBsLen);
-            pCtx->iErrorCode |= dsOutOfMemory;
-            pCtx->pParserBsInfo->iNalNum = 0;
-            return ERR_INFO_OUT_OF_MEMORY;
+          const int32_t kiReservedNalNum = (kbNeedSps ? 1 : 0) + (kbNeedPps ? 1 : 0);
+          if (pParser->iNalNum > pCtx->iMaxNalNum - kiReservedNalNum) {
+            WelsLog (& (pCtx->sLogCtx), WELS_LOG_INFO,
+                     "DecodeFrameConstruction(): current NAL num (%d) plus sps/pps (%d) exceeds permitted num (%d). Will expand",
+                     pParser->iNalNum, kiReservedNalNum, pCtx->iMaxNalNum);
+            WELS_VERIFY_RETURN_IF (ERR_INFO_OUT_OF_MEMORY, ExpandBsLenBuffer (pCtx, pParser->iNalNum + kiReservedNalNum))
           }
-          memcpy (pDstBuf, pSpsBs->pSpsBsBuf, pSpsBs->uiSpsBsLen);
-          pParser->pNalLenInByte [pParser->iNalNum ++] = pSpsBs->uiSpsBsLen;
-          pDstBuf += pSpsBs->uiSpsBsLen;
-          memcpy (pDstBuf, pPpsBs->pPpsBsBuf, pPpsBs->uiPpsBsLen);
-          pParser->pNalLenInByte [pParser->iNalNum ++] = pPpsBs->uiPpsBsLen;
-          pDstBuf += pPpsBs->uiPpsBsLen;
-          pCtx->bFrameFinish = false;
+          if (kbNeedSps) {
+            SSpsBsInfo* pSpsBs = kbSubSps ? &pCtx->sSubsetSpsBsInfo [kiSpsId] : &pCtx->sSpsBsInfo [kiSpsId];
+            if (pDstBuf - pParser->pDstBuff + pSpsBs->uiSpsBsLen >= MAX_ACCESS_UNIT_CAPACITY) {
+              WelsLog (& (pCtx->sLogCtx), WELS_LOG_ERROR,
+                       "DecodeFrameConstruction(): sps size: (%d) too large. Failed to parse. \n", pSpsBs->uiSpsBsLen);
+              pCtx->iErrorCode |= dsOutOfMemory;
+              pCtx->pParserBsInfo->iNalNum = 0;
+              return ERR_INFO_OUT_OF_MEMORY;
+            }
+            memcpy (pDstBuf, pSpsBs->pSpsBsBuf, pSpsBs->uiSpsBsLen);
+            pParser->pNalLenInByte [pParser->iNalNum ++] = pSpsBs->uiSpsBsLen;
+            pDstBuf += pSpsBs->uiSpsBsLen;
+            // Record the emitted SPS at once so a frame split across DecodeParser() calls (pending)
+            // does not lose this state when it completes in a later call.
+            pCtx->bSpsBsChanged = false;
+            pCtx->iLastEmittedSpsId = kiSpsId;
+            pCtx->bLastEmittedSpsIsSubset = kbSubSps;
+          }
+          if (kbNeedPps) {
+            SPpsBsInfo* pPpsBs = &pCtx->sPpsBsInfo [kiPpsId];
+            if (pDstBuf - pParser->pDstBuff + pPpsBs->uiPpsBsLen >= MAX_ACCESS_UNIT_CAPACITY) {
+              WelsLog (& (pCtx->sLogCtx), WELS_LOG_ERROR,
+                       "DecodeFrameConstruction(): pps size: (%d) too large. Failed to parse. \n", pPpsBs->uiPpsBsLen);
+              pCtx->iErrorCode |= dsOutOfMemory;
+              pCtx->pParserBsInfo->iNalNum = 0;
+              return ERR_INFO_OUT_OF_MEMORY;
+            }
+            memcpy (pDstBuf, pPpsBs->pPpsBsBuf, pPpsBs->uiPpsBsLen);
+            pParser->pNalLenInByte [pParser->iNalNum ++] = pPpsBs->uiPpsBsLen;
+            pDstBuf += pPpsBs->uiPpsBsLen;
+            pCtx->bPpsBsChanged = false;
+            pCtx->iLastEmittedPpsId = kiPpsId;
+          }
         }
       }
       //then VCL data re-write
@@ -641,6 +664,12 @@ int32_t InitBsBuffer (PWelsDecoderContext pCtx) {
     if (pCtx->pParserBsInfo->pNalLenInByte == NULL) {
       return ERR_INFO_OUT_OF_MEMORY;
     }
+    // No parameter set has been emitted yet, so the first output AU must carry the active SPS/PPS.
+    pCtx->bSpsBsChanged = true;
+    pCtx->bPpsBsChanged = true;
+    pCtx->bLastEmittedSpsIsSubset = false;
+    pCtx->iLastEmittedSpsId = -1;
+    pCtx->iLastEmittedPpsId = -1;
   }
   return ERR_NONE;
 }

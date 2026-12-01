@@ -1172,6 +1172,9 @@ int32_t ParseSps (PWelsDecoderContext pCtx, PBitStringAux pBsAux, int32_t* pPicW
       pCtx->iErrorCode |= dsBitstreamError;
       return GENERATE_ERROR_NO (ERR_LEVEL_PARAM_SETS, ERR_INFO_OUT_OF_MEMORY);
     }
+    // The stored SPS/subset-SPS bitstream may differ from the one previously emitted,
+    // mark it changed so the next parser output AU rewrites the parameter set.
+    pCtx->bSpsBsChanged = true;
     if (!kbUseSubsetFlag) { //SPS
       SSpsBsInfo* pSpsBs = &pCtx->sSpsBsInfo [iSpsId];
       pSpsBs->iSpsId = iSpsId;
@@ -1477,6 +1480,9 @@ int32_t ParsePps (PWelsDecoderContext pCtx, PPps pPpsList, PBitStringAux pBsAux,
       pCtx->iErrorCode |= dsBitstreamError;
       return GENERATE_ERROR_NO (ERR_LEVEL_PARAM_SETS, ERR_INFO_OUT_OF_MEMORY);
     }
+    // The stored PPS bitstream may differ from the one previously emitted,
+    // mark it changed so the next parser output AU rewrites the parameter set.
+    pCtx->bPpsBsChanged = true;
     SPpsBsInfo* pPpsBs = &pCtx->sPpsBsInfo [uiPpsId];
     pPpsBs->iPpsId = (int32_t) uiPpsId;
     int32_t iTrailingZeroByte = 0;
