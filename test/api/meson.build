@@ -14,6 +14,7 @@ test_sources = [
   'encoder_test.cpp',
   'ltr_test.cpp',
   'simple_test.cpp',
+  'SizeSlicePacketTest.cpp',
   'c_interface_test.c',
   'sha1.c',
 ]
