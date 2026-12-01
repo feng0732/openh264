@@ -16,6 +16,7 @@ API_TEST_CPP_SRCS=\
 	$(API_TEST_SRCDIR)/encode_options_test.cpp\
 	$(API_TEST_SRCDIR)/encoder_test.cpp\
 	$(API_TEST_SRCDIR)/ltr_test.cpp\
+	$(API_TEST_SRCDIR)/ParamSetManagementTest.cpp\
 	$(API_TEST_SRCDIR)/simple_test.cpp\
 	$(API_TEST_SRCDIR)/thread_decoder_test.cpp\
 

@@ -13,6 +13,7 @@ test_sources = [
   'encode_options_test.cpp',
   'encoder_test.cpp',
   'ltr_test.cpp',
+  'ParamSetManagementTest.cpp',
   'simple_test.cpp',
   'c_interface_test.c',
   'sha1.c',
